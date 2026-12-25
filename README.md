@@ -15,7 +15,7 @@ $env:JAVA_HOME = 'C:\Program Files\Java\jdk-17'
 
 ## 配置模板
 
-`application-example.yml` 提供完整配置项示例，仅包含环境变量占位符，不包含任何真实密码或密钥。
+`example.yml` 提供完整配置项示例，仅包含环境变量占位符，不包含任何真实密码或密钥。
 
 ## 启动
 
@@ -89,3 +89,4 @@ $env:JAVA_HOME = 'C:\Program Files\Java\jdk-17'
 - 后端配置 `WECHAT_APP_ID`、`WECHAT_APP_SECRET`，两者仅通过环境变量注入。`session_key` 和 `unionid` 不保存、不返回、不记录日志。
 - 微信当前不会通过登录接口返回真实头像或昵称。头像和昵称均为选填，小程序由用户主动使用 `chooseAvatar` 和昵称输入框完成授权；资料通过 `/api/v1/users/me` 和 `/api/v1/users/me/avatar` 保存，不采集地址。
 - 头像默认保存在 `AVATAR_UPLOAD_DIR`（开发环境为 `./uploads/avatars`），通过 `/uploads/avatars/**` 访问。生产环境应挂载持久化磁盘或替换为对象存储。
+
