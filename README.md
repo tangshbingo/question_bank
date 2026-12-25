@@ -15,7 +15,7 @@ $env:JAVA_HOME = 'C:\Program Files\Java\jdk-17'
 
 ## 配置模板
 
-`application-example.yml` 提供完整配置项示例，仅包含环境变量占位符，不包含任何真实密码或密钥。实际配置请放入被 Git 忽略的 `.env` 或部署环境变量。
+`application-example.yml` 提供完整配置项示例，仅包含环境变量占位符，不包含任何真实密码或密钥。
 
 ## 启动
 
@@ -29,13 +29,6 @@ $env:JAVA_HOME = 'C:\Program Files\Java\jdk-17'
 - Swagger UI：`http://localhost:8080/swagger-ui.html`
 - OpenAPI JSON：`http://localhost:8080/v3/api-docs`
 - 健康检查：`http://localhost:8080/actuator/health`
-
-`local` 配置可创建初始管理员：
-
-- 用户名：由 `BOOTSTRAP_ADMIN_USERNAME` 提供
-- 密码：由 `BOOTSTRAP_ADMIN_PASSWORD` 提供
-
-所有密码、JWT 密钥和微信凭据都只放在被 Git 忽略的 `.env` 或部署环境变量中，禁止提交到仓库。
 
 ## 日志
 
