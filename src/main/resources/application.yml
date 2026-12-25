@@ -1,0 +1,133 @@
+# ============================== 服务基础配置 ==============================
+server:
+  # 可通过环境变量 SERVER_PORT 覆盖，默认监听 8080。
+  port: ${SERVER_PORT:8080}
+
+# ============================== Spring 配置 ==============================
+spring:
+  config:
+    # 本地开发从被 gitignore 的 .env 读取敏感配置；生产环境使用系统环境变量。
+    import: optional:file:.env[.properties]
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
+  application:
+    name: question_bank
+
+  # PostgreSQL 数据源。stringtype=unspecified 允许 Java String 直接写入 JSONB 字段，
+  # 由 PostgreSQL 根据目标列类型完成隐式转换。
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/question_bank?stringtype=unspecified}
+    username: ${DB_USERNAME:question_bank}
+    password: ${DB_PASSWORD:}
+    hikari:
+      # 单体服务默认连接池上限，生产环境可按数据库规格调整。
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+
+  # Redis 保存刷新令牌，默认使用 DB 16 并开启密码认证。本机 6379 被 Windows 保留，本地默认端口为 6380。
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6380}
+      database: ${REDIS_DATABASE:16}
+      password: ${REDIS_PASSWORD:}
+      timeout: 3s
+
+  # 接口统一使用 UTC 存储和传输时间，null 字段不输出以减小响应体。
+  jackson:
+    time-zone: UTC
+    default-property-inclusion: non_null
+
+  # 使用项目自定义的 ApiResponse，而不是 Spring 默认 ProblemDetail。
+  mvc:
+    problemdetails:
+      enabled: false
+
+  # 项目采用 JWT 无状态认证，不需要 Spring Security 自动生成内存用户。
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+
+# ============================== MyBatis-Plus 配置 ==============================
+mybatis-plus:
+  configuration:
+    # 数据库 snake_case 字段自动映射为 Java camelCase 属性。
+    map-underscore-to-camel-case: true
+    # 通过 SLF4J 输出 MyBatis SQL、参数和影响行数，由 Log4j2 统一写入控制台和文件。
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    db-config:
+      # 主键由 PostgreSQL identity 列生成。
+      id-type: auto
+      # 逻辑删除统一使用 deleted 字段：true 表示已删除，false 表示有效数据。
+      logic-delete-field: deleted
+      logic-delete-value: true
+      logic-not-delete-value: false
+
+# ============================== 日志配置 ==============================
+logging:
+  # 使用 Log4j2 配置文件，详细定义控制台、滚动文件和错误文件。
+  config: classpath:log4j2-spring.xml
+  level:
+    root: INFO
+    # 生产环境默认 INFO；local profile 会覆盖为 DEBUG。
+    com.bingo: INFO
+    # 各 Mapper 包保持 DEBUG，确保任何环境都会打印 SQL、参数和结果行数。
+    com.bingo.answer.mapper: DEBUG
+    com.bingo.bank.mapper: DEBUG
+    com.bingo.category.mapper: DEBUG
+    com.bingo.collect.mapper: DEBUG
+    com.bingo.exam.mapper: DEBUG
+    com.bingo.question.mapper: DEBUG
+    com.bingo.study.mapper: DEBUG
+    com.bingo.user.mapper: DEBUG
+    com.bingo.wrong.mapper: DEBUG
+# ============================== 监控配置 ==============================
+management:
+  endpoints:
+    web:
+      exposure:
+        # 仅暴露轻量健康检查和基础信息服务信息。
+        include: health,info
+
+# ============================== OpenAPI / Swagger 配置 ==============================
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+# ============================== 项目自定义配置 ==============================
+app:
+  jwt:
+    # 生产环境必须通过 APP_JWT_SECRET 注入新的 Base64 密钥，解码后不少于 32 字节。
+    secret: ${APP_JWT_SECRET:}
+    # 访问令牌短时有效；刷新令牌由 Redis 保存并支持轮换。
+    access-token-minutes: ${APP_ACCESS_TOKEN_MINUTES:30}
+    refresh-token-days: ${APP_REFRESH_TOKEN_DAYS:7}
+
+  bootstrap:
+    # 默认关闭管理员初始化，避免生产环境误创建演示账号；local profile 会开启。
+    enabled: ${BOOTSTRAP_ADMIN_ENABLED:false}
+    admin-username: ${BOOTSTRAP_ADMIN_USERNAME:admin}
+    admin-password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+
+  study:
+    # “今日学习”和连续学习天数按此时区划分自然日，而不是按 UTC 划分。
+    zone: ${APP_STUDY_ZONE:Asia/Shanghai}
+
+  wechat:
+    # AppID 与 AppSecret 仅从环境变量读取，禁止写入小程序或提交真实密钥。
+    app-id: ${WECHAT_APP_ID:}
+    app-secret: ${WECHAT_APP_SECRET:}
+    connect-timeout: ${WECHAT_CONNECT_TIMEOUT:30s}
+    read-timeout: ${WECHAT_READ_TIMEOUT:60s}
+
+  upload:
+    # 头像保存在后端持久化目录，生产环境应挂载独立数据卷。
+    avatar-directory: ${AVATAR_UPLOAD_DIR:./uploads/avatars}
+    public-prefix: /uploads/avatars
+
+
+
+

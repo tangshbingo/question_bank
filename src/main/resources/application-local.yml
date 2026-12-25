@@ -1,0 +1,17 @@
+# ============================== 本地开发配置 ==============================
+# 仅在使用 local profile 时加载；演示数据需手工执行 SQL，生产环境不要启用默认管理员密码。
+app:
+  bootstrap:
+    # 本地启动时自动创建管理员；已有同名用户时不会重复创建。
+    enabled: ${BOOTSTRAP_ADMIN_ENABLED:true}
+    admin-username: ${BOOTSTRAP_ADMIN_USERNAME:admin}
+    admin-password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+
+
+
+# 本地开发输出业务 DEBUG 日志和 MyBatis SQL 日志。
+logging:
+  level:
+    com.bingo: DEBUG
+
+
